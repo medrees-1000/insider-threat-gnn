@@ -10,13 +10,17 @@ import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent))  # for threat_map.py next to this file
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))  # itgnn without an editable install (Streamlit Community Cloud)
 from itgnn import ui_data as U
 from itgnn import whatif as W
 from itgnn.neo4j_ui import auto_source, browser_link, load_queries
 from itgnn.ui_graph import build_payload
 from itgnn.ui_theme import theme_for
 
-RESULTS = os.getenv("ITGNN_RESULTS", "results")
+# results/ (gitignored, local) when it exists, else the committed copy deploy_data/ (Community Cloud); ITGNN_RESULTS always wins
+RESULTS = os.getenv("ITGNN_RESULTS") or ("results" if Path("results/ui_scores.parquet").exists() else "deploy_data")
+import importlib.util
+HAS_NEO4J = importlib.util.find_spec("neo4j") is not None   # deployed app (no driver installed): no Neo4j links, footer says so
 import yaml
 
 _cfg = Path(os.getenv("ITGNN_CONFIG", "configs/config.yaml"))
@@ -226,6 +230,8 @@ def page_map():
           help=f"Week view shows one calendar week; Campaign view links flagged users through websites, PCs and email shared by at least two of them. Named-site categories are always labelled. "
                f"{stats['user_weeks_drawn']:,} flagged user-weeks, {stats['connectors']:,} websites/PCs/contacts and {stats['edges']:,} edges in total. Campaign view: {len(c['users'])} users in {len(c['clusters'])} communities of at least 3, "
                f"modularity {c['modularity']}; weak structure means the clusters are suggestive, not proof.")
+    if not HAS_NEO4J:
+        return
     qs = load_queries()
     su, sw = st.session_state.sel_user, st.session_state.sel_week
     links = []
@@ -258,7 +264,7 @@ def page_alerts():
             st.dataframe(pd.DataFrame([{"Worker": f"⚑ {w['name']} (hypothetical)", "Week": f"{w['week_start']:%Y-%m-%d}", "All features": f"riskier than {w['pct']:.2f}% of real weeks", "Without named sites": f"riskier than {w['pct_generic']:.1f}% of real weeks",
                                         f"At the {q:g}% budget": "would be an alert" if w["score"] >= m_["budget_cutoffs"][str(q)] else "would not be an alert",
                                         "Where it would rank": f"about #{w['rank']:,} of {w['n_weeks']:,} scored weeks"} for w in hyp]), hide_index=True, width="stretch")
-            st.caption("Not part of the real list below, so no real rank shifts. The rank is approximate because the final model has already seen every real week.")
+            st.caption("Not part of the real list below, so no real rank shifts. The rank is approximate: the final model has already seen every real week, so scores for individual weeks can differ noticeably from the out-of-sample scores; treat it as a rough guide.")
     if not len(alerts):
         st.info("No scored weeks for this selection."); return
     g = metrics["ui_global_lists"][str(q)] if wk is None else None
@@ -444,7 +450,7 @@ def page_whatif():
                                 color=alt.condition(alt.datum.contribution > 0, alt.value(PAL["positive"]), alt.value(PAL["negative"]))).properties(height=250), width="stretch")
                 howto("each bar is one kind of behaviour, to the right pushed this rating up, to the left pulled it down, and the longest bar moved it the most.")
     st.caption("This rating is a ranking signal (how this week compares with real weeks), not the probability that someone is an insider.",
-               help="Named-site features (leak, keylogger, job, cloud and competitor sites) are close to label markers in this synthetic data, so look at the 'no named sites' rating too. The final model has seen every week, so its ratings differ slightly from the out-of-sample scores shown on the other pages.")
+               help="Named-site features (leak, keylogger, job, cloud and competitor sites) are close to label markers in this synthetic data, so look at the 'no named sites' rating too. The final model has seen every week, so its ratings for individual weeks can differ noticeably from the out-of-sample scores shown on the other pages.")
     st.subheader("Sweep one behaviour")
     st.write("Pick one behaviour and see how the rating changes from none to a lot, with everything else held where you set it. The list starts with the behaviour that moves this rating the most.")
     cur_all = dict(cur)
@@ -563,4 +569,5 @@ if page in EVAL_PAGES:   # only the pages that can show labels get the switch; i
                     on_change=lambda: st.session_state.update(_eval=st.session_state.w_eval))
         if eval_view:
             st.error("EVALUATION VIEW: ground-truth labels and attack windows are shown. Analysts never see these.")
-st.caption(f"Neighbourhood backend: {backend_note}")
+st.caption(f"Neighbourhood backend: {backend_note}" if HAS_NEO4J else
+           "Neighbourhoods are read from the precomputed graph files; the optional Neo4j view runs locally.")

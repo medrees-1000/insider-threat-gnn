@@ -17,13 +17,13 @@ _BTN = """(() => { const e = [...document.querySelectorAll('button')].find((b) =
 def _site_only_for_the_worker():
     """A website nobody in the flagged weeks visited, so its map node exists only because of the hypothetical worker."""
     import pandas as pd
-    e = pd.read_parquet(base.ROOT / "results" / "ui_edges.parquet", columns=["edge_type", "other_id"])
+    e = pd.read_parquet(base.DATA / "ui_edges.parquet", columns=["edge_type", "other_id"])
     seen = set(e.loc[e["edge_type"] == "VISITED", "other_id"])
-    d = pd.read_parquet(base.ROOT / "results" / "ui_domains.parquet")
+    d = pd.read_parquet(base.DATA / "ui_domains.parquet")
     return next(x for x in d[d["category"] == ""].sort_values("n_users", ascending=False)["domain"] if x not in seen and not any(y != x and x in y for y in d["domain"]))
 
 
-NEW_SITE = _site_only_for_the_worker() if base.ROOT.joinpath("results", "ui_domains.parquet").exists() else None
+NEW_SITE = _site_only_for_the_worker() if (base.DATA / "ui_domains.parquet").exists() else None
 
 
 def press(b, text):

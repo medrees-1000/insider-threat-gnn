@@ -97,7 +97,7 @@ def score_worker(models, meta, feats, scores_score):
 
 
 def rank_among(real_scores, score):
-    """Where a score would sit among the real out-of-fold weeks (1 = riskiest). Approximate: the final model has seen every real week."""
+    """Where a score would sit among the real out-of-fold weeks (1 = riskiest). Approximate: the final model has seen every real week, so a rank can be off by hundreds of places for top weeks (see PROJECT_LOG 6q)."""
     return int(1 + (np.asarray(real_scores) > score).sum())
 
 

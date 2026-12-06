@@ -107,7 +107,7 @@ The seventh tab rates a worker you describe, with the saved final model: pick a 
 
 - **Workers live only in the browser session.** Nothing is written to `results/` or `data/`, a refresh clears them (up to 20; *Remove*, *Clear all* and a CSV download are on the tab), and they never enter any score, label, metric or percentile table. Real ranks never shift.
 - **Near-label caveat.** Named-site features (leak, keylogger, job, cloud, competitor sites) are near-label markers in this synthetic data: one leak-site visit lifts a typical week into the top 2%. Read the *without named sites* rating beside the main one. The rating is a ranking signal, not a probability.
-- **The rank is approximate.** The final model was trained on all real weeks, so a worker's score is placed against the out-of-fold scores of the real weeks; expect small differences.
+- **The rank is approximate.** The final model was trained on all real weeks, so a worker's score is placed against the out-of-fold scores of the real weeks; scores for individual weeks can differ noticeably (most for the riskiest weeks), so treat the rank as a rough guide.
 - Switch the tab off with `new_prediction: {enabled: false}` in `configs/config.yaml` (six tabs, unchanged map).
 
 Screenshot to save: `docs/screenshots/11-new-prediction.png`.
@@ -120,6 +120,18 @@ streamlit run app/streamlit_app.py   # open http://localhost:8501 (also from a W
 Pages: Overview, Threat map (interactive Cytoscape.js graph), Alerts, Investigate, What-if (live scorer from the saved final models), Rigor and limits, New prediction. The **evaluation view** (Advanced expander at the foot of the page, off by default) is the only
 place that loads ground-truth labels. The app is read-only: it never trains and never writes. `ITGNN_RESULTS=<dir>` points it at
 another results folder.
+
+## 5b. Deploy on Streamlit Community Cloud
+
+The app can run without the raw data, the training stack or Neo4j. `deploy_data/` (about 6 MB, committed) holds copies of the 13 files the app reads from `results/`;
+the app uses `results/` when it exists locally and `deploy_data/` otherwise (`ITGNN_RESULTS=<dir>` always wins). After re-running the exporter, refresh the copy with
+`python scripts/make_deploy_data.py` (a test fails if `deploy_data/` drifts from `results/`).
+
+On share.streamlit.io: **Create app** > repository `medrees-1000/insider-threat-gnn`, branch `main`, main file path `app/streamlit_app.py`; **Advanced settings**: Python 3.12, no secrets.
+Dependencies come from `app/requirements.txt` (pinned; `xgboost-cpu` instead of `xgboost`, no torch or Neo4j driver). Without the `neo4j` package the app hides the Neo4j Browser links and reads
+neighbourhoods from the precomputed files. Check a build from the committed files only with `bash scripts/smoke_deploy.sh`.
+
+Live app: _(link to be added after the first deploy)_
 
 ## 6. Tests
 

@@ -1,0 +1,29 @@
+{
+ "tenure_leak": {
+  "active_days_auc_for_insider": 0.053,
+  "typical_full_tenure_days": 346,
+  "normal_users_covering_the_full_period": 0.755,
+  "insiders_covering_the_full_period": 0.0
+ },
+ "cross_validation": {
+  "folds": 25,
+  "repeats": 5,
+  "max_users_shared_by_train_and_test": 0
+ },
+ "causality_check": {
+  "user_weeks_checked": 200,
+  "features_compared": 79,
+  "max_abs_difference": 0.0,
+  "control_rows_that_differ": 18,
+  "control_rows": 18
+ },
+ "graph_controls": {
+  "no_edge_mlp": 0.708,
+  "graphsage": 0.718,
+  "graphsage_shuffled_edges": 0.717,
+  "xgboost_same_features": 0.879,
+  "folds": 5,
+  "gate_passed": false
+ },
+ "seconds": 71.3
+}

@@ -64,7 +64,7 @@ def render(ctx):
     st.warning("**Read this first.** Named-site features (leak, keylogger, job, cloud and competitor sites) are near-label markers in this synthetic data: "
                "a single visit to a leak site is enough to lift a typical week into the top 2% (the loosest alert budget). Always read the **without named sites** rating beside the main one.", icon="⚠️")
     st.caption("The rating is a ranking signal (how this week compares with real weeks), not the probability that someone is an insider. Rank placement is approximate: "
-               "the final model has already seen every real week, so its scores differ slightly from the out-of-sample scores the ranking is read against.")
+               "the final model has already seen every real week, so scores for individual weeks can differ noticeably from the out-of-sample scores the ranking is read against. Treat the rank as a rough guide.")
     if dnote:
         st.info(dnote)
 
@@ -196,7 +196,7 @@ def render_investigate(w, meta, PAL, howto, eval_view):
     a, b, _ = st.columns([1, 1, 1])
     a.metric("Alert level", f"top {w['verdict']:g}%" if w["verdict"] is not None else "not an alert", help=f"Riskier than {w['pct']:.2f}% of real weeks (score {w['score']:.4f}).")
     b.metric("Without named sites: riskier than", f"{w['pct_generic']:.1f}% of real weeks", help=f"The same rating without the named-site features (score {w['score_generic']:.4f}).")
-    st.caption(f"Would rank about #{w['rank']:,} of {w['n_weeks']:,} scored weeks (approximate: the final model has already seen every real week). Calendar week {w['cal_week']} ({w['week_start']:%Y-%m-%d}).")
+    st.caption(f"Would rank about #{w['rank']:,} of {w['n_weeks']:,} scored weeks (a rough guide: the final model has already seen every real week, so individual scores can differ noticeably from the out-of-sample ones). Calendar week {w['cal_week']} ({w['week_start']:%Y-%m-%d}).")
     st.subheader(f"This week compared with {w['name']}'s usual")
     vt = U.week_vs_usual(H.facts_row(w))
     sty = vt.style.format({"This week": "{:g}", "Their usual": "{:.1f}"}).map(lambda v: f"color: {PAL['risk'][3]}; font-weight: 700" if str(v).startswith("▲") else "", subset=["Compared with usual"])

@@ -21,8 +21,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 import cdp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+DATA = Path(os.environ.get("ITGNN_RESULTS") or ROOT / "results")   # ITGNN_RESULTS=deploy_data runs these against the committed deploy files
 pytestmark = pytest.mark.skipif(
-    os.environ.get("ITGNN_BROWSER") != "1" or cdp.CH is None or not (ROOT / "results" / "ui_scores.parquet").exists(),
+    os.environ.get("ITGNN_BROWSER") != "1" or cdp.CH is None or not (DATA / "ui_scores.parquet").exists(),
     reason="set ITGNN_BROWSER=1 (needs headless Chromium and results/ui_scores.parquet)")
 
 SCROLL_PX = 500   # wheel distance scrolled before every interaction

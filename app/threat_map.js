@@ -256,7 +256,7 @@ export default function (component) {
     return c.map((v, k) => ({ v, name: groups[k] })).sort((a, b) => b.v - a.v).map((o) => `<div class="brow"><span class="bn">${esc(o.name)}</span><span class="bt"><span class="bf ${o.v >= 0 ? 'pos' : 'neg'}" style="width:${Math.max(2, 100 * Math.abs(o.v) / m)}%"></span></span><span class="bv">${o.v >= 0 ? '+' : ''}${o.v.toFixed(2)}</span></div>`).join('');
   };
   const chip = (c) => `<span class="chip" style="--c:${catColor(c)}">${esc(catNames[c] || c)}</span>`;
-  const hypBanner = '<p class="hint ev">HYPOTHETICAL WORKER: typed in by an analyst in this session, not in the data. Rated by the final model, which has seen every real week, so its position among real weeks is approximate.</p>';
+  const hypBanner = '<p class="hint ev">HYPOTHETICAL WORKER: typed in by an analyst in this session, not in the data. Rated by the final model, which has seen every real week, so its position among real weeks is only a rough guide.</p>';
   const lvlBadge = (l) => `<span class="badge" style="--c:${riskColor(l)}">${LV[l]}</span>`;
   const openBtn = (user, week) => `<button class="open" data-user="${esc(user)}" data-week="${esc(week)}">Open in Investigate &rarr;</button>`;
   function showSummary() {
